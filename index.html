@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>meowxX0 — AI Shanghai Portrait Studio &amp; Virtual Try-On</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d0c0b'/%3E%3Ctext x='50%25' y='56%25' text-anchor='middle' fill='%23d7ba91' font-family='Georgia,serif' font-size='34' font-style='italic'%3Em%3C/text%3E%3C/svg%3E" />
+  <meta name="description" content="Transform everyday photos into luminous Shanghai editorial studio portraits. AI color grading, cinematic lighting, and virtual clothing try-on — 1 free portrait every day." />
+  <meta property="og:title" content="meowxX0 — AI Shanghai Portrait Studio &amp; Virtual Try-On" />
+  <meta property="og:description" content="Upload your photo, add any outfit, and step into a world-class Shanghai photography studio. One free editorial portrait every day." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="film-grain" aria-hidden="true"></div>
+
+  <!-- Navigation -->
+  <header class="site-header" id="site-header">
+    <div class="container nav-inner">
+      <a href="#top" class="brand" id="nav-brand">
+        <span class="brand-mark">meowxX0</span>
+        <span class="brand-sub">Atelier</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#sets">Studio Sets</a>
+        <a href="#transform">Before &amp; After</a>
+        <a href="#studio">Create</a>
+        <a href="#pricing">Credits</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="quota-chip" id="nav-quota-btn" type="button" title="View daily limit and credits">
+          <span class="quota-dot" id="nav-quota-dot"></span>
+          <span id="nav-quota-label">1 Free Today</span>
+          <span class="quota-divider"></span>
+          <span id="nav-credits-label">0 cr</span>
+        </button>
+        <a href="#studio" class="btn btn-primary btn-sm" id="nav-cta">Open Studio</a>
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Toggle menu" aria-expanded="false">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-menu" id="mobile-menu" hidden>
+      <a href="#sets">Studio Sets</a>
+      <a href="#transform">Before &amp; After</a>
+      <a href="#studio">Create Portrait</a>
+      <a href="#pricing">Credit Packs</a>
+      <a href="#faq">FAQ</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Shanghai Editorial Aesthetic &middot; Worldwide</p>
+          <h1>Your photo.<br /><em>Studio cinema.</em></h1>
+          <p class="hero-lead">
+            Upload any casual photo, describe the color grade and lighting you want, and optionally add any outfit to try on — transformed into luminous, magazine-grade Chinese studio photography.
+          </p>
+          <div class="hero-cta-row">
+            <a href="#studio" class="btn btn-primary" id="hero-start-btn">Create Free Portrait</a>
+            <a href="#sets" class="btn btn-ghost" id="hero-explore-btn">Explore 5 Studio Sets</a>
+          </div>
+          <div class="hero-meta">
+            <div class="meta-item">
+              <span class="meta-value">1 / day</span>
+              <span class="meta-label">Free editorial photo</span>
+            </div>
+            <div class="meta-rule"></div>
+            <div class="meta-item">
+              <span class="meta-value">Try-On</span>
+              <span class="meta-label">Any garment you upload</span>
+            </div>
+            <div class="meta-rule"></div>
+            <div class="meta-item">
+              <span class="meta-value">4K Ready</span>
+              <span class="meta-label">Pro skin &amp; rim lighting</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual" aria-label="Editorial studio showcase">
+          <figure class="hero-frame hero-frame-main">
+            <img src="assets/fairy-pond.jpg" alt="Moody dark teal Shanghai studio portrait beside reflective water and pink hydrangeas with golden rim lighting" />
+            <figcaption>
+              <span>Set 01</span>
+              <span>Fairy Pond</span>
+            </figcaption>
+          </figure>
+          <figure class="hero-frame hero-frame-inset-top">
+            <img src="assets/golden-haze.jpg" alt="Golden backlit smoky haze silhouette portrait with butterfly resting on shoulder" />
+            <figcaption><span>Golden Haze</span></figcaption>
+          </figure>
+          <figure class="hero-frame hero-frame-inset-bottom">
+            <img src="assets/sage-beauty.jpg" alt="Clean matte sage green seamless studio beauty portrait in pastel pink knit" />
+            <figcaption><span>Sage Beauty</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Studio Sets Gallery -->
+    <section class="section" id="sets">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Signature Lighting Environments</p>
+            <h2>Five curated studio sets</h2>
+          </div>
+          <p class="section-note">
+            Every set captures real Shanghai portrait atelier physics — backlit water glints, volumetric haze, beauty-dish softboxes, and authentic porcelain color grading. Select any look to load it in the studio.
+          </p>
+        </div>
+
+        <div class="sets-grid">
+          <article class="set-card" data-preset="fairy-pond">
+            <div class="set-image-wrap">
+              <img src="assets/fairy-pond.jpg" alt="Fairy Pond editorial portrait with reflective dark water and hydrangeas" loading="lazy" />
+              <span class="set-index">01</span>
+            </div>
+            <div class="set-info">
+              <div class="set-title-row">
+                <h3>Fairy Pond</h3>
+                <span class="set-tag">Moody Rim</span>
+              </div>
+              <p>Deep teal-charcoal backdrop, dark reflective water, floating hydrangeas, and warm golden backlight halation.</p>
+              <button class="text-action use-preset-btn" type="button" data-preset="fairy-pond">Load in studio &rarr;</button>
+            </div>
+          </article>
+
+          <article class="set-card" data-preset="golden-haze">
+            <div class="set-image-wrap">
+              <img src="assets/golden-haze.jpg" alt="Golden Haze volumetric backlit studio silhouette portrait" loading="lazy" />
+              <span class="set-index">02</span>
+            </div>
+            <div class="set-info">
+              <div class="set-title-row">
+                <h3>Golden Haze</h3>
+                <span class="set-tag">Amber Mist</span>
+              </div>
+              <p>Volumetric amber sunbeams slicing through studio haze, honey-gold hair halo, and velvety espresso shadows.</p>
+              <button class="text-action use-preset-btn" type="button" data-preset="golden-haze">Load in studio &rarr;</button>
+            </div>
+          </article>
+
+          <article class="set-card" data-preset="sage-beauty">
+            <div class="set-image-wrap">
+              <img src="assets/sage-beauty.jpg" alt="Sage Beauty portrait on matte sage-green seamless backdrop" loading="lazy" />
+              <span class="set-index">03</span>
+            </div>
+            <div class="set-info">
+              <div class="set-title-row">
+                <h3>Sage Beauty</h3>
+                <span class="set-tag">Softbox</span>
+              </div>
+              <p>Matte sage seamless paper, crisp beauty-dish catchlights, luminous rosy blush, and clean idol-editorial contrast.</p>
+              <button class="text-action use-preset-btn" type="button" data-preset="sage-beauty">Load in studio &rarr;</button>
+            </div>
+          </article>
+
+          <article class="set-card" data-preset="airy-editorial">
+            <div class="set-image-wrap">
+              <img src="assets/airy-editorial.jpg" alt="Airy Editorial bright daylight studio portrait with green grapes" loading="lazy" />
+              <span class="set-index">04</span>
+            </div>
+            <div class="set-info">
+              <div class="set-title-row">
+                <h3>Airy Daylight</h3>
+                <span class="set-tag">Lookbook</span>
+              </div>
+              <p>Diffused warm-neutral studio window light, airy white tones, candid film grain, and effortless magazine clarity.</p>
+              <button class="text-action use-preset-btn" type="button" data-preset="airy-editorial">Load in studio &rarr;</button>
+            </div>
+          </article>
+
+          <article class="set-card set-card-wide" data-preset="couture-tryon">
+            <div class="set-image-wrap">
+              <img src="assets/couture-tryon.jpg" alt="Neo-Chinese couture organza jacket virtual try-on portrait" loading="lazy" />
+              <span class="set-index">05</span>
+            </div>
+            <div class="set-info">
+              <div class="set-title-row">
+                <h3>Obsidian Couture</h3>
+                <span class="set-tag">Virtual Try-On</span>
+              </div>
+              <p>Upload any dress, knit, blazer, or traditional piece. Our studio engine preserves fabric weave, drape, and studio rim lighting naturally on you.</p>
+              <button class="text-action use-preset-btn" type="button" data-preset="couture-tryon">Try this set &rarr;</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Before / After Comparison -->
+    <section class="section section-alt" id="transform">
+      <div class="container compare-layout">
+        <div class="compare-copy">
+          <p class="eyebrow">Identity Preserved</p>
+          <h2>From bedroom light to <em>editorial cover</em></h2>
+          <p class="section-note">
+            Drag the divider to see how meowxX0 relights a raw smartphone snapshot under a softbox, refines skin tone without erasing real texture, grades color, and dresses the subject in a new studio garment — while keeping their exact face.
+          </p>
+          <ul class="feature-list">
+            <li>
+              <strong>Relighting &amp; Color Grading</strong>
+              <span>Balances harsh overhead tones into cinematic warm-cool Shanghai studio palettes.</span>
+            </li>
+            <li>
+              <strong>Realistic Virtual Clothing</strong>
+              <span>Add a photo of any outfit and preview how the fabric catches rim light on you.</span>
+            </li>
+            <li>
+              <strong>Natural Skin Fidelity</strong>
+              <span>Refines highlights and soft rosy blush while preserving authentic features and pores.</span>
+            </li>
+          </ul>
+          <a href="#studio" class="btn btn-primary" id="compare-cta">Try With Your Photo</a>
+        </div>
+
+        <div class="compare-stage">
+          <div class="compare-frame" id="compare-frame">
+            <img src="assets/sage-beauty.jpg" alt="After: Shanghai studio portrait on sage green backdrop wearing blush knit sweater" class="compare-img compare-after" draggable="false" />
+            <div class="compare-before-clip" id="compare-before-clip">
+              <img src="assets/before-raw.jpg" alt="Before: Casual unedited indoor smartphone portrait in grey t-shirt" class="compare-img compare-before" draggable="false" />
+            </div>
+            <span class="compare-badge badge-before">Before &middot; Raw Phone</span>
+            <span class="compare-badge badge-after">After &middot; Sage Beauty</span>
+            <div class="compare-handle" id="compare-handle" aria-hidden="true">
+              <span class="handle-knob">&#8596;</span>
+            </div>
+            <input type="range" min="0" max="100" value="48" class="compare-range" id="compare-range" aria-label="Drag to compare before and after studio portrait" />
+          </div>
+          <p class="compare-caption">Original AI demo pair showing identical facial identity across lighting &amp; outfit swap.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Studio Workspace -->
+    <section class="section" id="studio">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Interactive Preview Mode</p>
+            <h2>The meowxX0 Studio</h2>
+          </div>
+          <div class="studio-status-bar">
+            <div class="status-pill" id="studio-daily-pill">
+              <span class="status-kicker">Daily Free</span>
+              <span class="status-val" id="studio-daily-val">1 remaining</span>
+            </div>
+            <div class="status-pill" id="studio-credit-pill">
+              <span class="status-kicker">Credits</span>
+              <span class="status-val" id="studio-credit-val">0</span>
+            </div>
+            <button class="btn btn-outline btn-sm" id="open-credits-btn" type="button">+ Get Credits</button>
+          </div>
+        </div>
+
+        <div class="studio-shell">
+          <!-- Left Controls -->
+          <div class="studio-controls">
+            <div class="control-block">
+              <div class="control-label-row">
+                <label for="portrait-input">1. Your Photo</label>
+                <button class="inline-link" id="use-demo-photo-btn" type="button">Use demo selfie</button>
+              </div>
+              <label class="upload-zone" id="portrait-dropzone" for="portrait-input">
+                <input type="file" id="portrait-input" accept="image/*" hidden />
+                <div class="upload-empty" id="portrait-empty">
+                  <span class="upload-icon">+</span>
+                  <span class="upload-title">Drop portrait or browse</span>
+                  <span class="upload-sub">JPG, PNG, or WEBP &middot; clear front or 3/4 face</span>
+                </div>
+                <div class="upload-preview" id="portrait-preview-wrap" hidden>
+                  <img id="portrait-preview-img" src="" alt="Uploaded portrait preview" />
+                  <span class="upload-replace">Change photo</span>
+                </div>
+              </label>
+            </div>
+
+            <div class="control-block">
+              <div class="control-label-row">
+                <label for="outfit-input">2. Outfit Try-On <span class="optional">(optional)</span></label>
+                <button class="inline-link" id="clear-outfit-btn" type="button" hidden>Clear</button>
+              </div>
+              <label class="upload-zone upload-zone-compact" id="outfit-dropzone" for="outfit-input">
+                <input type="file" id="outfit-input" accept="image/*" hidden />
+                <div class="upload-empty" id="outfit-empty">
+                  <span class="upload-icon">+</span>
+                  <span class="upload-title">Add any clothing photo to wear</span>
+                </div>
+                <div class="upload-preview" id="outfit-preview-wrap" hidden>
+                  <img id="outfit-preview-img" src="" alt="Selected outfit preview" />
+                  <span class="upload-replace">Swap outfit</span>
+                </div>
+              </label>
+              <div class="chip-row" id="wardrobe-chips" role="group" aria-label="Curated studio garments">
+                <button type="button" class="chip active" data-garment="Auto Studio Styling">Auto Styling</button>
+                <button type="button" class="chip" data-garment="Ivory Floral Lace Gown">Lace Gown</button>
+                <button type="button" class="chip" data-garment="Blush Pointelle Knit">Blush Knit</button>
+                <button type="button" class="chip" data-garment="Pearl Organza Jacket">Pearl Organza</button>
+                <button type="button" class="chip" data-garment="White Ruffled Blouse">White Linen</button>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <label class="control-title">3. Studio Set &amp; Atmosphere</label>
+              <div class="preset-picker" id="preset-picker" role="radiogroup" aria-label="Studio preset">
+                <button type="button" class="preset-btn active" data-preset="fairy-pond">
+                  <img src="assets/fairy-pond.jpg" alt="" />
+                  <span>Fairy Pond</span>
+                </button>
+                <button type="button" class="preset-btn" data-preset="golden-haze">
+                  <img src="assets/golden-haze.jpg" alt="" />
+                  <span>Golden Haze</span>
+                </button>
+                <button type="button" class="preset-btn" data-preset="sage-beauty">
+                  <img src="assets/sage-beauty.jpg" alt="" />
+                  <span>Sage Beauty</span>
+                </button>
+                <button type="button" class="preset-btn" data-preset="airy-editorial">
+                  <img src="assets/airy-editorial.jpg" alt="" />
+                  <span>Airy Day</span>
+                </button>
+                <button type="button" class="preset-btn" data-preset="couture-tryon">
+                  <img src="assets/couture-tryon.jpg" alt="" />
+                  <span>Couture</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <label for="style-prompt">4. Color Grade &amp; Direction</label>
+              <textarea id="style-prompt" rows="3" placeholder="e.g. Porcelain skin glow, golden rim backlight on hair, subtle misty halation, rosy blush, cinematic deep shadows, realistic 85mm editorial grain..."></textarea>
+            </div>
+
+            <div class="control-block sliders-grid">
+              <label class="slider-control">
+                <span>Warmth <output id="val-warmth">18</output></span>
+                <input type="range" id="ctrl-warmth" min="-30" max="40" value="18" />
+              </label>
+              <label class="slider-control">
+                <span>Dream Glow <output id="val-glow">22</output></span>
+                <input type="range" id="ctrl-glow" min="0" max="50" value="22" />
+              </label>
+              <label class="slider-control">
+                <span>Contrast <output id="val-contrast">12</output></span>
+                <input type="range" id="ctrl-contrast" min="-15" max="35" value="12" />
+              </label>
+              <label class="slider-control">
+                <span>Saturation <output id="val-sat">8</output></span>
+                <input type="range" id="ctrl-sat" min="-35" max="35" value="8" />
+              </label>
+            </div>
+
+            <button class="btn btn-primary btn-block" id="generate-btn" type="button">
+              Generate Portrait &mdash; Free Daily
+            </button>
+            <p class="studio-hint" id="studio-hint">
+              Demo preview runs locally in your browser. Live AI model &amp; Supabase auth plug directly into <code>api/generate.js</code>.
+            </p>
+          </div>
+
+          <!-- Right Canvas Stage -->
+          <div class="studio-stage">
+            <div class="stage-topbar">
+              <div class="stage-info">
+                <span class="stage-set-name" id="stage-set-name">Fairy Pond</span>
+                <span class="stage-garment-name" id="stage-garment-name">Auto Studio Styling</span>
+              </div>
+              <div class="stage-actions">
+                <button class="btn btn-ghost btn-sm" id="toggle-original-btn" type="button" hidden>Hold Original</button>
+                <button class="btn btn-outline btn-sm" id="download-btn" type="button">Download</button>
+              </div>
+            </div>
+
+            <div class="stage-viewport" id="stage-viewport">
+              <img id="stage-result-img" src="assets/fairy-pond.jpg" alt="Active studio portrait preview" />
+              <div class="stage-halation" id="stage-halation" aria-hidden="true"></div>
+              <div class="stage-rendering" id="stage-rendering" hidden>
+                <div class="render-ring"></div>
+                <p class="render-phase" id="render-phase">Analyzing facial lighting...</p>
+                <p class="render-sub" id="render-sub">Preserving identity &amp; preparing studio set</p>
+              </div>
+              <div class="stage-badge" id="stage-badge">Preview &middot; Live Grade</div>
+            </div>
+
+            <div class="history-strip" id="history-strip">
+              <div class="history-header">
+                <span>Recent Session Renders</span>
+                <span id="reset-countdown">Next free reset in --h --m</span>
+              </div>
+              <div class="history-grid" id="history-grid">
+                <p class="history-empty">Your generated studio portraits will appear here.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing / Credits -->
+    <section class="section section-alt" id="pricing">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Simple Freemium Pricing</p>
+            <h2>One free every day.<br />Credits when you want more.</h2>
+          </div>
+          <div class="currency-switch" role="group" aria-label="Currency selector">
+            <button type="button" class="currency-btn active" data-currency="USD">USD $</button>
+            <button type="button" class="currency-btn" data-currency="EUR">EUR &euro;</button>
+            <button type="button" class="currency-btn" data-currency="GBP">GBP &pound;</button>
+            <button type="button" class="currency-btn" data-currency="INR">INR &#8377;</button>
+          </div>
+        </div>
+
+        <div class="pricing-grid">
+          <article class="plan-card">
+            <p class="plan-kicker">Daily Free</p>
+            <h3 class="plan-name">Guest Pass</h3>
+            <p class="plan-price"><span class="price-val" data-usd="0">$0</span><span class="price-unit"> / forever</span></p>
+            <p class="plan-desc">Experience full Shanghai studio lighting and try-on every single day.</p>
+            <ul class="plan-features">
+              <li>1 studio portrait per day</li>
+              <li>Access to all 5 lighting sets</li>
+              <li>Standard 1080p export</li>
+              <li>Custom color-grade prompts</li>
+            </ul>
+            <a href="#studio" class="btn btn-outline btn-block">Start Free Today</a>
+          </article>
+
+          <article class="plan-card plan-featured">
+            <p class="plan-kicker">Most Popular</p>
+            <h3 class="plan-name">Creator Pack</h3>
+            <p class="plan-price"><span class="price-val" data-usd="9">$9</span><span class="price-unit"> / 40 credits</span></p>
+            <p class="plan-desc">Credits never expire. Use them anytime for instant generations and outfit swaps.</p>
+            <ul class="plan-features">
+              <li>40 extra studio portraits</li>
+              <li>Virtual clothing try-on priority</li>
+              <li>4K high-res clean downloads</li>
+              <li>Zero watermarks &amp; fast queue</li>
+            </ul>
+            <button class="btn btn-primary btn-block buy-pack-btn" type="button" data-credits="40" data-name="Creator Pack" data-usd="9">Buy 40 Credits</button>
+          </article>
+
+          <article class="plan-card">
+            <p class="plan-kicker">For Brands &amp; Power Users</p>
+            <h3 class="plan-name">Atelier Pack</h3>
+            <p class="plan-price"><span class="price-val" data-usd="24">$24</span><span class="price-unit"> / 140 credits</span></p>
+            <p class="plan-desc">Best value per portrait for lookbooks, creators, fashion sellers, and frequent shoots.</p>
+            <ul class="plan-features">
+              <li>140 extra studio portraits</li>
+              <li>Batch outfit comparisons</li>
+              <li>Commercial usage rights</li>
+              <li>Top-priority GPU generation</li>
+            </ul>
+            <button class="btn btn-outline btn-block buy-pack-btn" type="button" data-credits="140" data-name="Atelier Pack" data-usd="24">Buy 140 Credits</button>
+          </article>
+        </div>
+        <p class="pricing-footnote">Payments ready to wire with Stripe, Lemon Squeezy (global), or Razorpay (UPI &amp; cards). Buttons simulate instant credit top-ups in this preview.</p>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" id="faq">
+      <div class="container faq-layout">
+        <div>
+          <p class="eyebrow">Details</p>
+          <h2>Frequently asked</h2>
+          <p class="section-note">Clear answers on daily free portraits, outfit uploads, privacy, and how credits work across the globe.</p>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>How does the 1 free photo per day work?</summary>
+            <p>Every signed-in member receives 1 fresh studio generation every 24 hours at no cost. When you need extra portraits or outfit variations the same day, simply use credits from any pack — credits never expire.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Can I upload any clothing item to try on?</summary>
+            <p>Yes — dresses, knits, tailored blazers, streetwear, or traditional couture. Clean flat-lay or clear hanger/model photos give the sharpest drape and texture transfer under our studio lights.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Will the result still look like me?</summary>
+            <p>Preserving facial identity is our first rule. The engine focuses on relighting, backdrop atmosphere, realistic clothing fit, and editorial color grading rather than altering who you are.</p>
+          </details>
+          <details class="faq-item">
+            <summary>What happens to my uploaded photos?</summary>
+            <p>In the production backend (<code>api/generate.js</code>), uploads are processed via private server-side requests only and deleted automatically on your schedule — never shared or sold publicly.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark">meowxX0</span>
+        <p>Editorial AI portrait studio &amp; virtual try-on. Crafted for creators everywhere.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#sets">Studio Sets</a>
+        <a href="#transform">Before &amp; After</a>
+        <a href="#studio">Create</a>
+        <a href="#pricing">Credits</a>
+      </div>
+      <p class="footer-copy">&copy; 2027 meowxX0 Atelier. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Credits / Top-up Modal -->
+  <div class="modal-backdrop" id="credits-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <button class="modal-close" id="modal-close-btn" type="button" aria-label="Close modal">&times;</button>
+      <p class="eyebrow">meowxX0 Credits</p>
+      <h3 id="modal-title">Keep creating today</h3>
+      <p class="modal-copy" id="modal-copy">
+        You've used today's free portrait. Grab a credit pack below to generate unlimited studio looks right away, or wait until your daily free resets.
+      </p>
+      <div class="modal-packs">
+        <button class="modal-pack-btn" type="button" data-credits="15" data-name="Starter Pack" data-usd="4">
+          <span><strong>15 Credits</strong><small>Starter try-on pack</small></span>
+          <span class="price-val" data-usd="4">$4</span>
+        </button>
+        <button class="modal-pack-btn featured" type="button" data-credits="40" data-name="Creator Pack" data-usd="9">
+          <span><strong>40 Credits</strong><small>Most popular &middot; best balance</small></span>
+          <span class="price-val" data-usd="9">$9</span>
+        </button>
+        <button class="modal-pack-btn" type="button" data-credits="140" data-name="Atelier Pack" data-usd="24">
+          <span><strong>140 Credits</strong><small>Lowest cost per portrait</small></span>
+          <span class="price-val" data-usd="24">$24</span>
+        </button>
+      </div>
+      <p class="modal-note">Preview mode: clicking a pack adds credits locally so you can test the complete user flow.</p>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
