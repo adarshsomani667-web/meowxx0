@@ -87,16 +87,28 @@ const state = loadState();
 let activePreset = 'fairy-pond';
 let selectedGarment = 'Auto Studio Styling';
 let uploadedPortraitUrl = null;
+let uploadedOutfitUrl = null;
 let uploadedOutfitName = null;
 let isGenerating = false;
 let toastTimer = null;
+
+// Live backend state (automatically activated on Vercel when env vars are set)
+const runtime = {
+  liveMode: false,
+  apiBaseUrl: (window.MEOWXX0_CONFIG?.API_BASE_URL || '').replace(/\/$/, ''),
+  supabase: null,
+  session: null,
+  checkoutUrls: {},
+};
 
 // Elements
 const navQuotaLabel = document.getElementById('nav-quota-label');
 const navQuotaDot = document.getElementById('nav-quota-dot');
 const navCreditsLabel = document.getElementById('nav-credits-label');
+const navAuthBtn = document.getElementById('nav-auth-btn');
 const studioDailyVal = document.getElementById('studio-daily-val');
 const studioCreditVal = document.getElementById('studio-credit-val');
+const studioHint = document.getElementById('studio-hint');
 const generateBtn = document.getElementById('generate-btn');
 const stageImg = document.getElementById('stage-result-img');
 const stageHalation = document.getElementById('stage-halation');
@@ -111,8 +123,11 @@ const historyGrid = document.getElementById('history-grid');
 const resetCountdown = document.getElementById('reset-countdown');
 const toggleOriginalBtn = document.getElementById('toggle-original-btn');
 const creditsModal = document.getElementById('credits-modal');
+const creditsModalNote = document.getElementById('credits-modal-note');
 const modalTitle = document.getElementById('modal-title');
 const modalCopy = document.getElementById('modal-copy');
+const authModal = document.getElementById('auth-modal');
+const authStatusNote = document.getElementById('auth-status-note');
 const toast = document.getElementById('toast');
 
 const ctrlWarmth = document.getElementById('ctrl-warmth');
@@ -130,7 +145,45 @@ function showToast(msg) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
     toast.hidden = true;
-  }, 2800);
+  }, 3200);
+}
+
+// Compress uploaded images client-side (keeps mobile photos fast & well under API size limits)
+function compressImageFile(file, maxDim = 1280, quality = 0.86) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read file.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Unsupported image format.'));
+      img.onload = () => {
+        const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+        const w = Math.max(1, Math.round(img.naturalWidth * scale));
+        const h = Math.max(1, Math.round(img.naturalHeight * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+// Convert a local same-origin demo asset URL to base64 data URL when needed in Live Mode
+async function urlToDataUrl(url) {
+  if (url.startsWith('data:')) return url;
+  const res = await fetch(url);
+  const blob = await res.blob();
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = () => reject(new Error('Failed to load image'));
+    r.readAsDataURL(blob);
+  });
 }
 
 function updateQuotaUI() {
@@ -141,8 +194,12 @@ function updateQuotaUI() {
   studioDailyVal.textContent = free > 0 ? '1 remaining' : '0 left today';
   studioCreditVal.textContent = `${state.credits}`;
 
-  if (free > 0) {
-    generateBtn.textContent = 'Generate Portrait — Free Daily';
+  if (runtime.liveMode && !runtime.session) {
+    generateBtn.textContent = 'Sign In to Generate — Free Daily';
+  } else if (free > 0) {
+    generateBtn.textContent = runtime.liveMode
+      ? 'Generate AI Portrait — Free Daily'
+      : 'Generate Portrait — Free Daily';
   } else if (state.credits > 0) {
     generateBtn.textContent = `Generate Portrait — Use 1 Credit (${state.credits} left)`;
   } else {
@@ -195,7 +252,7 @@ function selectPreset(presetId, scrollToStudio = false) {
 
   stageSetName.textContent = p.name;
   stageImg.src = p.img;
-  stageBadge.textContent = 'Preview · Live Grade';
+  stageBadge.textContent = runtime.liveMode ? 'Studio Set · Ready' : 'Preview · Live Grade';
   stylePrompt.value = p.prompt;
   ctrlWarmth.value = p.warmth;
   ctrlGlow.value = p.glow;
@@ -225,7 +282,7 @@ function renderHistory() {
       stageImg.src = item.img;
       stageSetName.textContent = item.presetName;
       stageGarmentName.textContent = item.garment;
-      stageBadge.textContent = 'Saved Render';
+      stageBadge.textContent = item.live ? 'AI Studio Render' : 'Saved Render';
       ctrlWarmth.value = item.warmth;
       ctrlGlow.value = item.glow;
       ctrlContrast.value = item.contrast;
@@ -256,20 +313,108 @@ function setCurrency(code) {
 function openCreditsModal(reason = 'default') {
   if (reason === 'depleted') {
     modalTitle.textContent = "You've used today's free portrait";
-    modalCopy.textContent = 'Your next free Shanghai studio photo unlocks automatically tomorrow. Or add a credit pack below to keep generating right now.';
+    modalCopy.textContent = 'Your next free Shanghai studio photo unlocks automatically tomorrow (UTC). Or add a credit pack below to keep generating right now.';
   } else {
     modalTitle.textContent = 'Add meowxX0 credits';
     modalCopy.textContent = 'Credits never expire and work across all studio lighting sets, high-res downloads, and virtual clothing try-ons.';
   }
+  creditsModalNote.textContent = runtime.liveMode
+    ? 'Payments process securely via Stripe / Lemon Squeezy / Razorpay once checkout links are added.'
+    : 'Preview mode: clicking a pack adds credits locally so you can test the complete user flow.';
   creditsModal.hidden = false;
 }
 
-function grantCredits(amount, packName) {
-  state.credits += amount;
+function handlePackClick(credits, packName) {
+  const url = runtime.checkoutUrls?.[String(credits)];
+  if (runtime.liveMode && url) {
+    const sep = url.includes('?') ? '&' : '?';
+    const uid = runtime.session?.user?.id ? `${sep}client_reference_id=${encodeURIComponent(runtime.session.user.id)}` : '';
+    window.open(`${url}${uid}`, '_blank', 'noopener');
+    creditsModal.hidden = true;
+    showToast(`Opening secure checkout for ${packName}`);
+    return;
+  }
+
+  if (runtime.liveMode) {
+    creditsModal.hidden = true;
+    showToast('Add CHECKOUT_URL env vars in Vercel to activate live payments.');
+    return;
+  }
+
+  state.credits += credits;
   saveState();
   updateQuotaUI();
   creditsModal.hidden = true;
-  showToast(`+${amount} credits added (${packName} demo)`);
+  showToast(`+${credits} credits added (${packName} demo)`);
+}
+
+// Live Mode initialization (Supabase + /api/config auto-discovery)
+async function syncProfileFromSupabase() {
+  if (!runtime.supabase || !runtime.session?.user?.id) return;
+  const { data } = await runtime.supabase
+    .from('profiles')
+    .select('credits, last_free_date')
+    .eq('id', runtime.session.user.id)
+    .maybeSingle();
+  if (data) {
+    state.credits = data.credits ?? 0;
+    state.lastFreeDate = data.last_free_date || null;
+  }
+  updateQuotaUI();
+}
+
+async function initBackend() {
+  let cfg = {
+    liveMode: Boolean(window.MEOWXX0_CONFIG?.SUPABASE_URL && window.MEOWXX0_CONFIG?.SUPABASE_ANON_KEY),
+    supabaseUrl: window.MEOWXX0_CONFIG?.SUPABASE_URL || '',
+    supabaseAnonKey: window.MEOWXX0_CONFIG?.SUPABASE_ANON_KEY || '',
+    checkoutUrls: {},
+  };
+
+  // Auto-detect Vercel /api/config when running on a dynamic host (skip on github.io unless API_BASE_URL is set)
+  const isGithubPages = window.location.hostname.endsWith('.github.io');
+  if (!isGithubPages || runtime.apiBaseUrl) {
+    try {
+      const res = await fetch(`${runtime.apiBaseUrl}/api/config`, { cache: 'no-store' });
+      if (res.ok) {
+        const remote = await res.json();
+        cfg = { ...cfg, ...remote };
+      }
+    } catch {
+      // Fall back gracefully to Preview Mode
+    }
+  }
+
+  if (!cfg.liveMode || !cfg.supabaseUrl || !cfg.supabaseAnonKey || !window.supabase) {
+    return;
+  }
+
+  runtime.liveMode = true;
+  runtime.checkoutUrls = cfg.checkoutUrls || {};
+  runtime.supabase = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+
+  navAuthBtn.hidden = false;
+  studioHint.innerHTML = 'Live Studio connected. Your uploaded photo is processed securely server-side and never sold or shared.';
+
+  const { data: { session } } = await runtime.supabase.auth.getSession();
+  runtime.session = session;
+  navAuthBtn.textContent = session ? 'Sign Out' : 'Sign In';
+  if (session) await syncProfileFromSupabase();
+  updateQuotaUI();
+
+  runtime.supabase.auth.onAuthStateChange(async (_event, nextSession) => {
+    runtime.session = nextSession;
+    navAuthBtn.textContent = nextSession ? 'Sign Out' : 'Sign In';
+    if (nextSession) {
+      authModal.hidden = true;
+      await syncProfileFromSupabase();
+      showToast('Signed in to meowxX0 Atelier');
+    } else {
+      state.credits = 0;
+      state.lastFreeDate = null;
+      updateQuotaUI();
+    }
+  });
 }
 
 // Before/After Slider
@@ -319,12 +464,13 @@ document.querySelectorAll('#wardrobe-chips .chip').forEach((chip) => {
     document.querySelectorAll('#wardrobe-chips .chip').forEach((c) => c.classList.remove('active'));
     chip.classList.add('active');
     selectedGarment = chip.dataset.garment;
+    uploadedOutfitUrl = null;
     uploadedOutfitName = null;
     stageGarmentName.textContent = selectedGarment;
   });
 });
 
-// Uploads
+// Uploads (auto-compressed)
 const portraitInput = document.getElementById('portrait-input');
 const portraitEmpty = document.getElementById('portrait-empty');
 const portraitPreviewWrap = document.getElementById('portrait-preview-wrap');
@@ -339,12 +485,15 @@ function setPortraitPreview(url) {
   toggleOriginalBtn.hidden = false;
 }
 
-portraitInput.addEventListener('change', (e) => {
+portraitInput.addEventListener('change', async (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => setPortraitPreview(reader.result);
-  reader.readAsDataURL(file);
+  try {
+    const compressed = await compressImageFile(file);
+    setPortraitPreview(compressed);
+  } catch (err) {
+    showToast(err.message || 'Could not load photo');
+  }
 });
 
 ['dragover', 'dragenter'].forEach((evt) => {
@@ -358,13 +507,16 @@ portraitInput.addEventListener('change', (e) => {
     portraitDropzone.classList.remove('dragover');
   });
 });
-portraitDropzone.addEventListener('drop', (e) => {
+portraitDropzone.addEventListener('drop', async (e) => {
   e.preventDefault();
   const file = e.dataTransfer?.files?.[0];
   if (!file || !file.type.startsWith('image/')) return;
-  const reader = new FileReader();
-  reader.onload = () => setPortraitPreview(reader.result);
-  reader.readAsDataURL(file);
+  try {
+    const compressed = await compressImageFile(file);
+    setPortraitPreview(compressed);
+  } catch (err) {
+    showToast(err.message || 'Could not load photo');
+  }
 });
 
 document.getElementById('use-demo-photo-btn').addEventListener('click', () => {
@@ -378,20 +530,22 @@ const outfitPreviewWrap = document.getElementById('outfit-preview-wrap');
 const outfitPreviewImg = document.getElementById('outfit-preview-img');
 const clearOutfitBtn = document.getElementById('clear-outfit-btn');
 
-outfitInput.addEventListener('change', (e) => {
+outfitInput.addEventListener('change', async (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    outfitPreviewImg.src = reader.result;
+  try {
+    const compressed = await compressImageFile(file, 1024, 0.84);
+    uploadedOutfitUrl = compressed;
+    outfitPreviewImg.src = compressed;
     outfitEmpty.hidden = true;
     outfitPreviewWrap.hidden = false;
     clearOutfitBtn.hidden = false;
     uploadedOutfitName = file.name.replace(/\.[^.]+$/, '');
     stageGarmentName.textContent = `Custom Outfit: ${uploadedOutfitName}`;
     document.querySelectorAll('#wardrobe-chips .chip').forEach((c) => c.classList.remove('active'));
-  };
-  reader.readAsDataURL(file);
+  } catch (err) {
+    showToast(err.message || 'Could not load outfit photo');
+  }
 });
 
 clearOutfitBtn.addEventListener('click', () => {
@@ -399,6 +553,7 @@ clearOutfitBtn.addEventListener('click', () => {
   outfitEmpty.hidden = false;
   outfitPreviewWrap.hidden = true;
   clearOutfitBtn.hidden = true;
+  uploadedOutfitUrl = null;
   uploadedOutfitName = null;
   selectedGarment = 'Auto Studio Styling';
   stageGarmentName.textContent = selectedGarment;
@@ -418,17 +573,108 @@ function showOriginal(show) {
   } else if (stageImg.dataset.currentSrc) {
     stageImg.src = stageImg.dataset.currentSrc;
     applyLiveGrade();
-    stageBadge.textContent = 'Generated · Demo Render';
+    stageBadge.textContent = runtime.liveMode ? 'AI Studio Render' : 'Generated · Demo Render';
   }
 }
 toggleOriginalBtn.addEventListener('pointerdown', () => showOriginal(true));
 toggleOriginalBtn.addEventListener('pointerup', () => showOriginal(false));
 toggleOriginalBtn.addEventListener('pointerleave', () => showOriginal(false));
 
-// Generation Flow (with real 1/day + credits enforcement)
+// Generation Flow (real API in Live Mode, smooth demo fallback in Preview Mode)
 generateBtn.addEventListener('click', async () => {
   if (isGenerating) return;
 
+  // LIVE MODE
+  if (runtime.liveMode) {
+    if (!runtime.session) {
+      authModal.hidden = false;
+      return;
+    }
+    if (!uploadedPortraitUrl) {
+      showToast('Please upload your photo first (or click "Use demo selfie")');
+      return;
+    }
+
+    isGenerating = true;
+    generateBtn.disabled = true;
+    stageRendering.hidden = false;
+    renderPhase.textContent = 'Lighting your portrait in Shanghai...';
+    renderSub.textContent = uploadedOutfitUrl
+      ? 'Preserving your face & draping your custom outfit'
+      : `Rendering "${PRESETS[activePreset].name}" editorial grade`;
+
+    try {
+      const portraitDataUrl = await urlToDataUrl(uploadedPortraitUrl);
+      const outfitDataUrl = uploadedOutfitUrl ? await urlToDataUrl(uploadedOutfitUrl) : null;
+
+      const res = await fetch(`${runtime.apiBaseUrl}/api/generate`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${runtime.session.access_token}`,
+        },
+        body: JSON.stringify({
+          portraitDataUrl,
+          outfitDataUrl,
+          presetId: activePreset,
+          garmentName: uploadedOutfitName ? null : selectedGarment,
+          prompt: stylePrompt.value.trim(),
+          grading: {
+            warmth: Number(ctrlWarmth.value),
+            glow: Number(ctrlGlow.value),
+            contrast: Number(ctrlContrast.value),
+            sat: Number(ctrlSat.value),
+          },
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+
+      if (res.status === 402 || data.code === 'QUOTA_DEPLETED') {
+        state.lastFreeDate = todayKey();
+        state.credits = data.creditsRemaining ?? 0;
+        updateQuotaUI();
+        openCreditsModal('depleted');
+        return;
+      }
+
+      if (!res.ok || !data.imageDataUrl) {
+        throw new Error(data.error || 'Generation failed. Please try again.');
+      }
+
+      state.credits = data.creditsRemaining ?? state.credits;
+      if (data.usedType === 'free') state.lastFreeDate = todayKey();
+
+      stageImg.src = data.imageDataUrl;
+      stageBadge.textContent = data.usedType === 'credit' ? 'AI Studio · 2K Credit Render' : 'AI Studio · Free Daily';
+      applyLiveGrade();
+
+      state.history.unshift({
+        img: data.imageDataUrl,
+        presetName: PRESETS[activePreset].name,
+        garment: uploadedOutfitName ? `Custom: ${uploadedOutfitName}` : selectedGarment,
+        warmth: Number(ctrlWarmth.value),
+        glow: Number(ctrlGlow.value),
+        contrast: Number(ctrlContrast.value),
+        sat: Number(ctrlSat.value),
+        live: true,
+        ts: Date.now(),
+      });
+      state.history = state.history.slice(0, 8);
+      renderHistory();
+      updateQuotaUI();
+      showToast('Your AI studio portrait is ready!');
+    } catch (err) {
+      showToast(err.message || 'Generation error');
+    } finally {
+      stageRendering.hidden = true;
+      generateBtn.disabled = false;
+      isGenerating = false;
+    }
+    return;
+  }
+
+  // PREVIEW / DEMO MODE
   const free = freeRemainingToday();
   if (free === 0 && state.credits <= 0) {
     openCreditsModal('depleted');
@@ -459,7 +705,7 @@ generateBtn.addEventListener('click', async () => {
   }
 
   const preset = PRESETS[activePreset];
-  const renderEntry = {
+  state.history.unshift({
     img: preset.img,
     presetName: preset.name,
     garment: uploadedOutfitName ? `Custom: ${uploadedOutfitName}` : selectedGarment,
@@ -467,10 +713,9 @@ generateBtn.addEventListener('click', async () => {
     glow: Number(ctrlGlow.value),
     contrast: Number(ctrlContrast.value),
     sat: Number(ctrlSat.value),
+    live: false,
     ts: Date.now(),
-  };
-
-  state.history.unshift(renderEntry);
+  });
   state.history = state.history.slice(0, 10);
   saveState();
 
@@ -507,7 +752,45 @@ document.getElementById('download-btn').addEventListener('click', () => {
   img.src = stageImg.src;
 });
 
-// Currency, Modals & Credits
+// Auth modal actions
+navAuthBtn.addEventListener('click', async () => {
+  if (runtime.session && runtime.supabase) {
+    await runtime.supabase.auth.signOut();
+    showToast('Signed out');
+    return;
+  }
+  authModal.hidden = false;
+});
+document.getElementById('auth-modal-close').addEventListener('click', () => {
+  authModal.hidden = true;
+});
+authModal.addEventListener('click', (e) => {
+  if (e.target === authModal) authModal.hidden = true;
+});
+document.getElementById('google-signin-btn').addEventListener('click', async () => {
+  if (!runtime.supabase) return;
+  const { error } = await runtime.supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: window.location.origin + window.location.pathname },
+  });
+  if (error) showToast(error.message);
+});
+document.getElementById('email-auth-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!runtime.supabase) return;
+  const email = document.getElementById('auth-email-input').value.trim();
+  if (!email) return;
+  authStatusNote.textContent = 'Sending magic link...';
+  const { error } = await runtime.supabase.auth.signInWithOtp({
+    email,
+    options: { emailRedirectTo: window.location.origin + window.location.pathname },
+  });
+  authStatusNote.textContent = error
+    ? error.message
+    : 'Check your email inbox for your one-click sign-in link!';
+});
+
+// Currency, Credits Modal
 document.querySelectorAll('.currency-btn').forEach((btn) => {
   btn.addEventListener('click', () => setCurrency(btn.dataset.currency));
 });
@@ -523,7 +806,7 @@ creditsModal.addEventListener('click', (e) => {
 
 document.querySelectorAll('.buy-pack-btn, .modal-pack-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
-    grantCredits(Number(btn.dataset.credits), btn.dataset.name);
+    handlePackClick(Number(btn.dataset.credits), btn.dataset.name);
   });
 });
 
@@ -534,3 +817,4 @@ updateQuotaUI();
 renderHistory();
 updateCountdown();
 setInterval(updateCountdown, 60000);
+initBackend();

@@ -40,6 +40,7 @@
           <span class="quota-divider"></span>
           <span id="nav-credits-label">0 cr</span>
         </button>
+        <button class="btn btn-outline btn-sm" id="nav-auth-btn" type="button" hidden>Sign In</button>
         <a href="#studio" class="btn btn-primary btn-sm" id="nav-cta">Open Studio</a>
         <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Toggle menu" aria-expanded="false">
           <span></span><span></span>
@@ -541,13 +542,34 @@
           <span class="price-val" data-usd="24">$24</span>
         </button>
       </div>
-      <p class="modal-note">Preview mode: clicking a pack adds credits locally so you can test the complete user flow.</p>
+      <p class="modal-note" id="credits-modal-note">Preview mode: clicking a pack adds credits locally so you can test the complete user flow.</p>
+    </div>
+  </div>
+
+  <!-- Auth Modal (Shown in Live Mode) -->
+  <div class="modal-backdrop" id="auth-modal" hidden role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-card">
+      <button class="modal-close" id="auth-modal-close" type="button" aria-label="Close sign in modal">&times;</button>
+      <p class="eyebrow">meowxX0 Account</p>
+      <h3 id="auth-modal-title">Sign in to your studio</h3>
+      <p class="modal-copy">
+        Sign in to unlock your <strong>1 free portrait every day</strong>, keep your credits synced globally, and save your generations securely.
+      </p>
+      <button class="btn btn-primary btn-block" id="google-signin-btn" type="button">Continue with Google</button>
+      <div class="auth-divider"><span>or email link</span></div>
+      <form id="email-auth-form" class="auth-form">
+        <input type="email" id="auth-email-input" placeholder="you@example.com" required autocomplete="email" />
+        <button class="btn btn-outline btn-block" id="email-signin-btn" type="submit">Send Magic Link</button>
+      </form>
+      <p class="modal-note" id="auth-status-note">No password needed. We never sell or share your photos.</p>
     </div>
   </div>
 
   <!-- Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
+  <script src="config.js" defer></script>
+  <script src="app.js" defer></script>
 </body>
 </html>

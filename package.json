@@ -1,0 +1,10 @@
+{
+  "name": "meowxx0-atelier",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "meowxX0 — AI Shanghai Portrait Studio & Virtual Try-On",
+  "engines": {
+    "node": ">=20"
+  }
+}
